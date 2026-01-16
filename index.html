@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AgriSense – Soil Intelligence Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --primary:#1565c0;
+  --secondary:#00bcd4;
+  --accent:#64b5f6;
+  --danger:#d32f2f;
+  --warn:#fbc02d;
+  --bg:#eef5ff;
+}
+
+body {
+  margin:0;
+  font-family: "Segoe UI", sans-serif;
+  background: var(--bg);
+  color:#102027;
+}
+
+header {
+  background: linear-gradient(135deg, #0d47a1, #00acc1);
+  color:white;
+  padding:40px 20px;
+  text-align:center;
+}
+
+header h1 {
+  margin:0;
+  font-size:34px;
+  letter-spacing:1px;
+}
+
+header p {
+  margin-top:10px;
+  opacity:.9;
+}
+
+.container {
+  max-width:1100px;
+  margin:auto;
+  padding:20px;
+}
+
+.card {
+  background:white;
+  border-radius:16px;
+  padding:24px;
+  margin-bottom:22px;
+  box-shadow:0 10px 24px rgba(0,0,0,.1);
+}
+
+.card h2 {
+  margin-top:0;
+  color:#0d47a1;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:20px;
+}
+
+label {
+  font-weight:600;
+}
+
+input {
+  width:100%;
+  padding:12px;
+  margin-top:8px;
+  border-radius:10px;
+  border:1px solid #ccc;
+  font-size:16px;
+}
+
+button {
+  margin-top:18px;
+  padding:15px;
+  width:100%;
+  background: linear-gradient(135deg, #1565c0, #00bcd4);
+  color:white;
+  border:none;
+  border-radius:12px;
+  font-size:16px;
+  cursor:pointer;
+  transition:transform .2s, box-shadow .2s;
+}
+
+button:hover {
+  transform:translateY(-2px);
+  box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+
+.metric {
+  margin-bottom:18px;
+}
+
+.bar {
+  height:24px;
+  border-radius:12px;
+  background:#e0e0e0;
+  overflow:hidden;
+}
+
+.bar span {
+  display:block;
+  height:100%;
+  width:0%;
+  transition:width .6s ease;
+}
+
+.low { background:var(--danger); }
+.mid { background:var(--warn); }
+.high { background:linear-gradient(135deg, #42a5f5, #26c6da); }
+
+.score {
+  font-size:54px;
+  font-weight:700;
+}
+
+.good { color:#1565c0; }
+.warn { color:#f9a825; }
+.bad { color:#c62828; }
+
+footer {
+  text-align:center;
+  padding:22px;
+  font-size:14px;
+  color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>AgriSense</h1>
+  <p>Blue-Gradient Soil Intelligence & Decision Dashboard</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Problem Statement</h2>
+    <p>
+      Farmers lack clear visualization of soil nutrients, leading to excessive
+      fertilizer usage, reduced productivity, and soil degradation.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Proposed Solution</h2>
+    <p>
+      AgriSense converts raw NPK values into visual insights, health scores, and
+      fertilizer guidance using an interactive, data-driven dashboard.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>Soil Input Panel</h2>
+    <div class="grid">
+      <div>
+        <label>Nitrogen (N)</label>
+        <input id="n" type="number" placeholder="0 – 100">
+      </div>
+      <div>
+        <label>Phosphorus (P)</label>
+        <input id="p" type="number" placeholder="0 – 100">
+      </div>
+      <div>
+        <label>Potassium (K)</label>
+        <input id="k" type="number" placeholder="0 – 100">
+      </div>
+    </div>
+    <button onclick="analyze()">Analyze Soil</button>
+  </div>
+
+  <div class="card">
+    <h2>Nutrient Visualization</h2>
+
+    <div class="metric">
+      Nitrogen
+      <div class="bar"><span id="barN"></span></div>
+    </div>
+
+    <div class="metric">
+      Phosphorus
+      <div class="bar"><span id="barP"></span></div>
+    </div>
+
+    <div class="metric">
+      Potassium
+      <div class="bar"><span id="barK"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Soil Health Score</h2>
+    <div id="score" class="score">–</div>
+    <p id="verdict"></p>
+    <p id="recommendation"></p>
+  </div>
+
+</div>
+
+<footer>
+  AgriSense – Smart Agriculture Mini Project
+</footer>
+
+<script>
+function classify(value, bar) {
+  bar.style.width = value + "%";
+  bar.className = "";
+  if (value < 40) bar.classList.add("low");
+  else if (value <= 70) bar.classList.add("mid");
+  else bar.classList.add("high");
+}
+
+function analyze() {
+  const n = Number(nEl.value);
+  const p = Number(pEl.value);
+  const k = Number(kEl.value);
+
+  classify(n, barN);
+  classify(p, barP);
+  classify(k, barK);
+
+  const avg = Math.round((n + p + k) / 3);
+  score.textContent = avg;
+  score.className = "score";
+
+  if (avg < 40) {
+    score.classList.add("bad");
+    verdict.textContent = "Poor Soil Health";
+    recommendation.textContent =
+      "Increase nutrients using balanced fertilizers and organic matter.";
+  } else if (avg <= 70) {
+    score.classList.add("warn");
+    verdict.textContent = "Moderate Soil Health";
+    recommendation.textContent =
+      "Maintain nutrients with controlled fertilizer application.";
+  } else {
+    score.classList.add("good");
+    verdict.textContent = "Excellent Soil Health";
+    recommendation.textContent =
+      "Avoid excess fertilizer to prevent nutrient toxicity.";
+  }
+}
+
+const nEl = document.getElementById("n");
+const pEl = document.getElementById("p");
+const kEl = document.getElementById("k");
+
+const barN = document.getElementById("barN");
+const barP = document.getElementById("barP");
+const barK = document.getElementById("barK");
+
+const score = document.getElementById("score");
+const verdict = document.getElementById("verdict");
+const recommendation = document.getElementById("recommendation");
+</script>
+
+</body>
+</html>
